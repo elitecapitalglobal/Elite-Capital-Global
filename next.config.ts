@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
     return [
       // The holding page was removed on 9 Nov 2026; old links land on sign-up.
       { source: "/coming-soon", destination: "/signup", permanent: true },
+      // Log-in moved to the FYNXT client portal on 30 Nov 2026. Temporary, so
+      // browsers don't cache it if the portal address ever changes.
+      { source: "/login", destination: "https://clients.elitecapital.global", permanent: false },
     ];
   },
   async headers() {

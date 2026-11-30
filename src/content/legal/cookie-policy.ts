@@ -93,6 +93,7 @@ export const cookiePolicy: LegalDocument = {
       blocks: [
         "5.1 The public website at elitecapital.global currently sets no cookies.",
         "5.2 We measure visits with Vercel Analytics, which counts page views without using cookies and without identifying you.",
+        "5.2A If you visit from the European Economic Area or the United Kingdom, we ask you to confirm a cross-border notice before you use the Website. Your browser's local storage records that you confirmed it and when, so that we do not ask again on every page. This is strictly necessary, holds no personal data, and you can clear it at any time by deleting your browser's site data.",
         "5.3 When the Client Area and live chat go live, they will need their own cookies. We will list each one here, with its purpose and how long it lasts, before it is used. We review this section at least once a year, and whenever we add a new tool.",
       ],
     },

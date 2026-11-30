@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { SiteLink as Link } from "@/components/ui/SiteLink";
 import { countries } from "@/content/countries";
+import { CLIENT_PORTAL } from "@/content/site";
 import { MOBILE_ERROR, checkMobile } from "@/lib/phone";
 import { Choice, Consent, FloatField, FloatSelect, FormAlert, Primary } from "@/components/auth/Fields";
 import { Turnstile, turnstileWaitMessage, type TurnstileState } from "@/components/auth/Turnstile";
@@ -310,7 +311,7 @@ export function SignupForm() {
 
         <p className="border-t border-ink-100/10 pt-6 text-center text-[14px] text-ink-300/80">
           Already a client?{" "}
-          <Link href="/login" className="text-ink-100 underline decoration-blue-400/60 underline-offset-4 hover:decoration-blue-400">
+          <Link href={CLIENT_PORTAL} className="text-ink-100 underline decoration-blue-400/60 underline-offset-4 hover:decoration-blue-400">
             Log in
           </Link>
         </p>

@@ -1,0 +1,121 @@
+/*
+ * Zadarma call-back widget, re-skinned to the site's design system (client
+ * instruction, 30 November 2026): ivory panel, Mona Sans, the emerald signal
+ * colour on a pill button, inputs like the rest of the site's fields.
+ *
+ * Zadarma injects its own stylesheet after ours, so every selector here is
+ * prefixed with `html body` — two extra elements of specificity, enough to win
+ * without !important. Selectors come from Zadarma's style.php (widget v1.15);
+ * if a Zadarma update renames them, the widget simply falls back to its own
+ * look.
+ *
+ * Colours that can't be reached here (the floating button's colour and
+ * position) are set in the Zadarma dashboard.
+ */
+
+/* --- Floating button ------------------------------------------------------ */
+
+html body .z-circle-message-button .z-c-m__button:before {
+  background: color-mix(in oklab, var(--color-blue-600) 45%, transparent);
+}
+html body .z-circle-message-button .z-c-m__content,
+html body .z-circle-message-button .z-c-m__content:before {
+  background: var(--color-ink-100);
+  border-color: transparent transparent transparent var(--color-ink-100);
+}
+html body .z-circle-message-button .z-c-m__text {
+  font-family: var(--font-sans);
+  color: var(--color-navy-900);
+}
+
+/* --- Side panel --------------------------------------------------------- */
+
+html body .z-widget-overlay {
+  background: color-mix(in oklab, var(--color-navy-950) 75%, transparent);
+  backdrop-filter: blur(4px);
+}
+html body .z-widget-sidebar,
+html body .z-widget-sidebar-callback .zcwPopup-form form {
+  background: var(--color-ink-100);
+  font-family: var(--font-sans);
+}
+html body .z-widget-sidebar {
+  box-shadow: -30px 0 70px -20px rgb(0 0 0 / 0.45);
+}
+html body .z-widget-sidebar .z-widget-sidebar-header,
+html body .z-widget-sidebar .z-widget-sidebar-text,
+html body .z-widget-sidebar-form .z-widget-sidebar-caption,
+html body .z-widget-sidebar-callback span {
+  color: var(--color-navy-900);
+  font-family: var(--font-sans);
+}
+html body .z-widget-sidebar .z-widget-sidebar-photo {
+  border-color: color-mix(in oklab, var(--color-blue-600) 45%, transparent);
+}
+
+/* Inputs and selects: white field, hairline border, emerald focus ring. */
+html body .z-widget-sidebar .z-widget-sidebar-input,
+html body .z-widget-sidebar-callback input[name="n"],
+html body .z-widget-sidebar .z-widget-sidebar-select,
+html body .z-widget-sidebar .z-widget-sidebar-select-small,
+html body .z-widget-sidebar-callback select {
+  background-color: #fff;
+  border: 1px solid color-mix(in oklab, var(--color-navy-900) 18%, transparent);
+  border-radius: var(--radius-tight);
+  color: var(--color-navy-900);
+  font-family: var(--font-sans);
+}
+html body .z-widget-sidebar .z-widget-sidebar-input:focus,
+html body .z-widget-sidebar-callback input[name="n"]:focus,
+html body .z-widget-sidebar-callback select:focus {
+  border-color: var(--color-blue-600);
+  outline: 2px solid color-mix(in oklab, var(--color-blue-600) 30%, transparent);
+  outline-offset: 1px;
+}
+
+/* Buttons: the site's primary CTA — emerald pill, white text. */
+html body .z-widget-sidebar .z-widget-sidebar-btn,
+html body .z-widget-sidebar-callback input[type="submit"],
+html body .z-widget-sidebar-callback button[type="submit"],
+html body .z-widget-sidebar-callback #zcwPopup-callresult input {
+  background: var(--color-blue-600);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  /* Sentence case, like every other button on the site. */
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 20px -8px color-mix(in oklab, var(--color-blue-600) 65%, transparent);
+  transition: background-color 0.2s;
+}
+html body .z-widget-sidebar .z-widget-sidebar-btn:hover,
+html body .z-widget-sidebar-callback input[type="submit"]:hover,
+html body .z-widget-sidebar-callback button[type="submit"]:hover {
+  background: var(--color-blue-700);
+  box-shadow: 0 10px 24px -8px color-mix(in oklab, var(--color-blue-600) 75%, transparent);
+}
+html body .z-widget-sidebar .z-widget-sidebar-btn:active {
+  background: var(--color-blue-700);
+}
+
+/* Links and small print. */
+html body .z-widget-sidebar .z-widget-sidebar-footer-link,
+html body .z-widget-sidebar-callback a,
+html body .z-widget-sidebar-callback .powered_by a {
+  color: var(--color-blue-700);
+}
+html body .z-widget-sidebar .z-widget-sidebar-footer,
+html body .z-widget-sidebar-callback .powered_by,
+html body .z-widget-sidebar-callback .zcwPopup-countdown {
+  color: color-mix(in oklab, var(--color-navy-900) 60%, transparent);
+  font-family: var(--font-sans);
+}
+html body .z-widget-sidebar .z-m-w__term-content {
+  background: var(--color-ink-100);
+  color: var(--color-navy-900);
+  border-radius: var(--radius-card);
+}
+html body .z-m-w__checkbox:checked + .z-m-w__label:before {
+  background: var(--color-blue-600);
+}

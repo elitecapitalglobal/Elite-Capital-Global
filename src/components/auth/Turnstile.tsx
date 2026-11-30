@@ -51,7 +51,7 @@ export function Turnstile({
   resetKey,
   onChange,
 }: {
-  action: "signup" | "login";
+  action: "signup";
   resetKey: number;
   onChange: (state: TurnstileState) => void;
 }) {

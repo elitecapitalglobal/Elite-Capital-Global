@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { calendar } from "@/content/site";
 import { Section, SectionHead } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
@@ -24,6 +25,14 @@ export async function CalendarSection() {
         <Reveal delay={0.1} className="mt-10 md:mt-12">
           <EconomicCalendar events={events} />
         </Reveal>
+        <div className="mt-8 text-center">
+          <Link
+            href="/news"
+            className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-blue-700 underline-offset-4 hover:underline"
+          >
+            {calendar.seeAll} <span aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
     </Section>
   );

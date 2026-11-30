@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Strict Content Security Policy for the pages where credentials are typed:
- * /signup and /login (decided 30 Oct 2026 — the rest of the site keeps the
- * lighter policy in next.config.ts and stays pre-rendered).
+ * Strict Content Security Policy for the page where personal details are
+ * typed: /signup (decided 30 Oct 2026 — the rest of the site keeps the
+ * lighter policy in next.config.ts and stays pre-rendered). /login was
+ * covered too until log-in moved to the FYNXT portals on 30 Nov 2026.
  *
  * Every request gets a fresh random nonce. Next.js reads it from the CSP
  * request header and stamps it on its own scripts; any script without it —
@@ -54,7 +55,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/(signup|login)",
+      source: "/signup",
       // Link prefetches aren't documents; the policy applies when the page itself loads.
       missing: [
         { type: "header", key: "next-router-prefetch" },

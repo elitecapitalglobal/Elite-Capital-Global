@@ -10,7 +10,7 @@ import {
   withdrawal,
   type Method,
 } from "@/content/funding";
-import { contact } from "@/content/site";
+import { CLIENT_PORTAL, contact } from "@/content/site";
 import { Icon } from "@/components/funding/Icons";
 import { Button } from "@/components/ui/Button";
 
@@ -209,7 +209,7 @@ export function MethodFinder() {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <Button href="/login">{dir === "deposit" ? "Deposit" : "Withdraw"} in Client Area</Button>
+              <Button href={CLIENT_PORTAL}>{dir === "deposit" ? "Deposit" : "Withdraw"} in Client Area</Button>
               <Button href={contact.liveChatHref} variant="ghostDark">Ask our team</Button>
             </div>
           </div>

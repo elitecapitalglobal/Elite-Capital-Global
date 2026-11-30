@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Marquee } from "@/components/ui/Marquee";
 
-const DARK_ROUTES = new Set(["/signup", "/login"]);
+const DARK_ROUTES = new Set(["/signup"]);
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Routes whose page is dark from the very top (sign-up, log-in). There the
+  // Routes whose page is dark from the very top (sign-up). There the
   // header wears its light-on-dark tones at rest too, not only once scrolled.
   const onDark = DARK_ROUTES.has(usePathname());
   const deep = scrolled || onDark;
@@ -136,12 +136,12 @@ export function SiteHeader() {
                 // step.
                 tone={deep ? "light" : "dark"}
                 className={`transition-all duration-500 ease-[var(--ease-out-expo)] ${
-                  scrolled ? "text-[20px] sm:text-[32px]" : "text-[24px] sm:text-[40px]"
+                  scrolled ? "text-[20px] sm:text-[32px]" : "text-[24px] sm:text-[40px] xl:text-[32px] 2xl:text-[40px]"
                 }`}
               />
             </Link>
 
-            <nav className="ml-6 hidden items-center gap-1 lg:ml-10 lg:flex">
+            <nav className="ml-6 hidden items-center gap-0 xl:ml-2 xl:flex 2xl:ml-8 2xl:gap-0.5">
               {nav.map((item) =>
                 item.groups ? (
                   <div
@@ -149,7 +149,7 @@ export function SiteHeader() {
                     onMouseEnter={() => hoverOpen(item.label)}
                   >
                     <button
-                      className={`flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-sm font-medium transition-colors ${
+                      className={`flex min-h-11 items-center gap-1.5 rounded-pill px-2.5 text-sm font-medium whitespace-nowrap xl:text-[13.5px] 2xl:text-sm 2xl:px-3 transition-colors ${
                         open === item.label ? t.linkActive : t.link
                       }`}
                       aria-expanded={open === item.label}
@@ -165,7 +165,7 @@ export function SiteHeader() {
                   <Link
                     key={item.label}
                     href={item.href!}
-                    className={`flex min-h-11 items-center rounded-pill px-3 text-sm font-medium transition-colors ${t.link}`}
+                    className={`flex min-h-11 items-center rounded-pill px-2.5 text-sm font-medium whitespace-nowrap xl:text-[13.5px] 2xl:text-sm 2xl:px-3 transition-colors ${t.link}`}
                     onMouseEnter={hoverClose}
                   >
                     {item.label}
@@ -175,12 +175,46 @@ export function SiteHeader() {
             </nav>
 
             <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-              <Link
-                href={site.cta.login.href}
-                className={`hidden min-h-11 shrink-0 items-center px-3 text-sm font-medium whitespace-nowrap transition-colors sm:flex ${t.quiet}`}
+              {/* Log In is a small menu: the client and IB portals are separate
+                  FYNXT sites, and this site has no log-in of its own. */}
+              <div
+                className="relative hidden shrink-0 sm:block"
+                onMouseEnter={() => hoverOpen("login")}
+                onMouseLeave={hoverClose}
               >
-                {site.cta.login.label}
-              </Link>
+                <button
+                  className={`flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-sm font-medium whitespace-nowrap transition-colors xl:px-2 2xl:px-3 ${
+                    open === "login" ? t.linkActive : t.quiet
+                  }`}
+                  aria-expanded={open === "login"}
+                  aria-haspopup="true"
+                  onClick={() => setOpen(open === "login" ? null : "login")}
+                >
+                  {site.cta.login.label}
+                  <Chevron open={open === "login"} />
+                </button>
+                {open === "login" && (
+                  <div className="absolute top-full right-0 z-[var(--z-dropdown)] pt-2">
+                    <div className={`${t.panel} w-72 rounded-panel p-2 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]`}>
+                      {site.cta.login.links.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          onClick={() => setOpen(null)}
+                          className={`group block rounded-inner px-3 py-2.5 transition-colors ${t.panelHover}`}
+                        >
+                          <span className={`block text-sm font-semibold transition-colors ${t.panelTitle}`}>
+                            {link.label}
+                          </span>
+                          <span className={`block text-[12.5px] leading-snug ${t.panelDesc}`}>
+                            {link.desc}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
               {/* Hidden below `sm`: at 320px the pill has no room for a third
                   action, so phones get it in the drawer instead. Same `!`
                   padding override as the CTA below, for the same reason. */}
@@ -189,7 +223,7 @@ export function SiteHeader() {
                 variant={t.ghost}
                 // `max-sm:!hidden`, not `hidden sm:inline-flex`: the base
                 // class already sets `inline-flex`, and the two would tie.
-                className="shrink-0 !px-4 !py-2.5 text-sm max-sm:!hidden xl:!px-6"
+                className="shrink-0 !px-4 !py-2.5 text-sm max-sm:!hidden xl:!px-3.5 2xl:!px-6"
               >
                 {site.cta.deposit.label}
               </Button>
@@ -216,7 +250,7 @@ export function SiteHeader() {
                 // to zero width and the entire mobile navigation becomes
                 // unreachable — while still rendering, so it looks fine in the
                 // DOM and disappears only on the narrowest phones.
-                className={`flex size-11 shrink-0 items-center justify-center rounded-pill lg:hidden ${t.burger}`}
+                className={`flex size-11 shrink-0 items-center justify-center rounded-pill xl:hidden ${t.burger}`}
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((v) => !v)}
@@ -274,7 +308,7 @@ export function SiteHeader() {
 
         {/* Mobile drawer */}
         {mobileOpen && (
-          <div className="absolute inset-x-0 top-full z-[var(--z-dropdown)] px-[var(--gutter)] lg:hidden">
+          <div className="absolute inset-x-0 top-full z-[var(--z-dropdown)] px-[var(--gutter)] xl:hidden">
             <div
               className={`${t.panel} mt-2 max-h-[70dvh] overflow-y-auto rounded-panel p-5`}
             >
@@ -314,9 +348,11 @@ export function SiteHeader() {
                 </div>
               ))}
               <div className="mt-4 grid gap-2">
-                <Button href={site.cta.login.href} variant={t.ghost}>
-                  {site.cta.login.label}
-                </Button>
+                {site.cta.login.links.map((link) => (
+                  <Button key={link.label} href={link.href} variant={t.ghost}>
+                    {link.label}
+                  </Button>
+                ))}
                 <Button href={site.cta.deposit.href} variant={t.ghost} className="sm:hidden">
                   {site.cta.deposit.label}
                 </Button>

@@ -7,7 +7,7 @@
 
 /**
  * The visitor's IP. Used for rate limiting and sent to FYNXT, which asks for
- * the real client IP on every Login.
+ * the real client IP (the `ip_address` header on AddCustomer).
  *
  * Order matters: a client can put anything in `X-Forwarded-For`, so a raw
  * XFF read lets an attacker pick a fresh "IP" per request and walk straight

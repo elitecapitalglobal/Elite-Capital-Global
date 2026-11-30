@@ -12,6 +12,11 @@
  * `Ticker.tsx`.
  */
 
+/** The FYNXT client portal: log-in, deposits and withdrawals all happen there. */
+export const CLIENT_PORTAL = "https://clients.elitecapital.global";
+/** The IB (partner) portal. TODO: real URL awaited from the client; until then the client portal, so the link is never dead. */
+export const IB_PORTAL = CLIENT_PORTAL;
+
 export const site = {
   name: "Elite fx Capital",
   tagline: "Forex & CFD Trading Platform",
@@ -33,9 +38,19 @@ export const site = {
       href: "/signup",
     },
     secondary: { label: "Try Demo Account", href: "/signup" },
-    login: { label: "Log In", href: "/login" },
-    /** Deposits are made in the client area, so this goes through log-in. */
-    deposit: { label: "Deposit", href: "/login" },
+    /**
+     * Log-in is the FYNXT portals' own (client instruction, 30 November 2026):
+     * this site has no log-in page. The header shows these as one Log In menu.
+     */
+    login: {
+      label: "Log In",
+      links: [
+        { label: "Client Login", desc: "Your trading accounts, deposits and withdrawals.", href: CLIENT_PORTAL },
+        { label: "IB Login", desc: "For introducing brokers and partners.", href: IB_PORTAL },
+      ],
+    },
+    /** Deposits are made in the client portal. */
+    deposit: { label: "Deposit", href: CLIENT_PORTAL },
   },
 
   /** Footer brand paragraph. The link columns live in `footer.ts`. */
@@ -58,82 +73,8 @@ export type NavItem = {
   groups?: NavGroup[];
 };
 
-/**
- * Kept in alphabetical order at every level — menus, groups and links (client
- * instruction, 2 November 2026). Keep new entries in order too. One exception:
- * "Elite" always sits last in the top bar (client instruction, 6 November 2026).
- */
-export const nav: NavItem[] = [
-  // Anchors are written `/#id` so they still land on the home page from any other route.
-  { label: "Accounts", href: "/#accounts" },
-  {
-    /**
-     * Two terminals, not four. MT4 and Pro-Link were removed with the rest of
-     * the lineup — if either comes back, it goes here and in `platforms`.
-     */
-    label: "Platforms",
-    groups: [
-      {
-        title: "Tools & Programs",
-        items: [
-          { label: "Copy Trading", desc: "Follow a strategy you rate and mirror it on your own account.", href: "/#platforms" },
-          { label: "Mobile Apps", desc: "The same account in your pocket, on iOS and Android.", href: "/#platforms" },
-        ],
-      },
-      {
-        title: "Trading Terminals",
-        items: [
-          { label: "MetaTrader 5", desc: "The full multi-asset terminal, with the tooling to match.", href: "/#platforms" },
-          { label: "Web Portal", desc: "Trade in your browser. Nothing to download, nothing to update.", href: "/#platforms" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Trading",
-    groups: [
-      {
-        title: "Equities & Digital",
-        items: [
-          { label: "Crypto CFDs", desc: "Speculate on Bitcoin, Ethereum and more, 24/7.", href: "/#markets" },
-          { label: "Indices", desc: "Get exposure to the world's leading stock indices.", href: "/#markets" },
-          { label: "Shares", desc: "CFDs on global equities from major exchanges.", href: "/#markets" },
-        ],
-      },
-      {
-        title: "FX & Commodities",
-        items: [
-          { label: "Commodities", desc: "Diversify with oil, gas and other soft commodities.", href: "/#markets" },
-          { label: "Forex", desc: "Trade 50+ currency pairs with tight, competitive spreads.", href: "/#markets" },
-          { label: "Metals", desc: "Gold, silver and precious metals with deep liquidity.", href: "/#markets" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Elite",
-    groups: [
-      {
-        title: "Company & Support",
-        items: [
-          { label: "About Us", desc: "Who we are and how we work.", href: "/about" },
-          { label: "Compliance", desc: "Our AML approach, policies and complaints process.", href: "/compliance" },
-          { label: "Contact Us", desc: "Reach our multilingual support team, 24/7.", href: "/contact" },
-          { label: "Deposits & Withdrawals", desc: "Payment methods, limits and timings.", href: "/deposits-and-withdrawals" },
-        ],
-      },
-      {
-        title: "Why Elite fx Capital",
-        items: [
-          { label: "Competitive Spreads", desc: "Tight pricing across all markets.", href: "/#advantages" },
-          { label: "Fast Execution", desc: "Orders routed for low-latency fills.", href: "/#advantages" },
-          { label: "Flexible Leverage", desc: "Trading power that fits your strategy.", href: "/#advantages" },
-          { label: "Negative Balance Protection", desc: "Your account can never be pushed below zero.", href: "/#fund-safety" },
-        ],
-      },
-    ],
-  },
-];
+// `nav` itself is defined after `accounts` (below), because its Accounts menu
+// is built from the account tiers.
 
 /* -------------------------------------------------------------------------- */
 /* Hero                                                                        */
@@ -173,6 +114,14 @@ export const sessionsCopy = {
 export const calendar = {
   heading: "What's moving\nmarkets this week",
   lead: "Rate decisions, inflation prints and jobs data from the economies that drive FX, filtered to medium and high impact.",
+  /** The home section links to the full calendar on its own page, `/news`. */
+  seeAll: "See the full calendar",
+  page: {
+    label: "News",
+    title: "Market news and economic calendar",
+    lead: "This week's rate decisions, inflation prints and jobs data from the economies that drive FX, filtered to medium and high impact. Times are shown in your own time zone.",
+    note: "Calendar data is provided for information only and may be delayed or change without notice. It is not investment advice.",
+  },
   daysLabel: "Day",
   today: "Today",
   highOnly: "High impact only",
@@ -447,6 +396,105 @@ export const accounts = {
     },
   ],
 } as const;
+
+/* -------------------------------------------------------------------------- */
+/* Navigation (defined here, after `accounts`, which the Accounts menu reads)  */
+/* -------------------------------------------------------------------------- */
+
+/** One Accounts-menu line per tier, from the same figures as the home-page cards. */
+function accountNavItem(t: { name: string; deposit: string; spread: string; commission: string }) {
+  const pricing = t.commission === "None" ? `${t.spread} spread, no commission` : "Raw spreads, per-lot commission";
+  return { label: t.name, desc: `From $${t.deposit} · ${pricing}`, href: "/#accounts" };
+}
+
+/**
+ * The top bar follows the client's fixed order (30 November 2026):
+ * Accounts · Deposits & Withdrawals · Platforms · Trading · News · About Us.
+ * Inside each dropdown, groups and links stay alphabetical (client
+ * instruction, 2 November 2026). Keep new entries in order too.
+ */
+export const nav: NavItem[] = [
+  {
+    label: "Accounts",
+    groups: [
+      {
+        title: "Account Types",
+        items: [
+          accountNavItem({ name: accounts.standard.name, ...accounts.standard.modes.dollar }),
+          ...accounts.tiers.map(accountNavItem),
+        ].sort((a, b) => a.label.localeCompare(b.label)),
+      },
+    ],
+  },
+  { label: "Deposits & Withdrawals", href: "/deposits-and-withdrawals" },
+  {
+    /**
+     * Two terminals, not four. MT4 and Pro-Link were removed with the rest of
+     * the lineup — if either comes back, it goes here and in `platforms`.
+     */
+    label: "Platforms",
+    groups: [
+      {
+        title: "Tools & Programs",
+        items: [
+          { label: "Copy Trading", desc: "Follow a strategy you rate and mirror it on your own account.", href: "/#platforms" },
+          { label: "Mobile Apps", desc: "The same account in your pocket, on iOS and Android.", href: "/#platforms" },
+        ],
+      },
+      {
+        title: "Trading Terminals",
+        items: [
+          { label: "MetaTrader 5", desc: "The full multi-asset terminal, with the tooling to match.", href: "/#platforms" },
+          { label: "Web Portal", desc: "Trade in your browser. Nothing to download, nothing to update.", href: "/#platforms" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Trading",
+    groups: [
+      {
+        title: "Equities & Digital",
+        items: [
+          { label: "Crypto CFDs", desc: "Speculate on Bitcoin, Ethereum and more, 24/7.", href: "/#markets" },
+          { label: "Indices", desc: "Get exposure to the world's leading stock indices.", href: "/#markets" },
+          { label: "Shares", desc: "CFDs on global equities from major exchanges.", href: "/#markets" },
+        ],
+      },
+      {
+        title: "FX & Commodities",
+        items: [
+          { label: "Commodities", desc: "Diversify with oil, gas and other soft commodities.", href: "/#markets" },
+          { label: "Forex", desc: "Trade 50+ currency pairs with tight, competitive spreads.", href: "/#markets" },
+          { label: "Metals", desc: "Gold, silver and precious metals with deep liquidity.", href: "/#markets" },
+        ],
+      },
+    ],
+  },
+  { label: "News", href: "/news" },
+  {
+    label: "About Us",
+    groups: [
+      {
+        title: "Company & Support",
+        items: [
+          { label: "About Us", desc: "Who we are and how we work.", href: "/about" },
+          { label: "Compliance", desc: "Our AML approach, policies and complaints process.", href: "/compliance" },
+          { label: "Contact Us", desc: "Reach our multilingual support team, 24/7.", href: "/contact" },
+        ],
+      },
+      {
+        title: "Why Elite fx Capital",
+        items: [
+          { label: "Competitive Spreads", desc: "Tight pricing across all markets.", href: "/#advantages" },
+          { label: "Fast Execution", desc: "Orders routed for low-latency fills.", href: "/#advantages" },
+          { label: "Flexible Leverage", desc: "Trading power that fits your strategy.", href: "/#advantages" },
+          { label: "Negative Balance Protection", desc: "Your account can never be pushed below zero.", href: "/#fund-safety" },
+        ],
+      },
+    ],
+  },
+];
 
 /* -------------------------------------------------------------------------- */
 /* Two audiences, one page                                                     */

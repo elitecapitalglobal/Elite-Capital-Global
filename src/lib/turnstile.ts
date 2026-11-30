@@ -5,7 +5,7 @@
  * Cloudflare confirms it here. Each token is single-use and expires after
  * five minutes, so a solved check can't be replayed by a script.
  *
- * Also checked: the `action` (a token earned on the login form can't be
+ * Also checked: the `action` (a token earned on another form can't be
  * spent on sign-up) and the `hostname` the widget ran on (a token earned on
  * someone else's page with our site key is refused).
  *
@@ -19,7 +19,8 @@ if (typeof window !== "undefined") {
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-export type TurnstileAction = "signup" | "login";
+// Only sign-up now: log-in moved to the FYNXT portals (30 Nov 2026).
+export type TurnstileAction = "signup";
 
 export type TurnstileResult = "ok" | "failed" | "unavailable";
 

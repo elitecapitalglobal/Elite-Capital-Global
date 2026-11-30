@@ -6,28 +6,25 @@
  * client component; the guard below makes that fail loudly rather than
  * silently shipping an empty config to the browser.
  *
- * The two documented endpoints ("FYNXT – External API Documentation"):
- *
- *   POST {FYNXT_API_URL}/api/ExternalApi/Login         JSON
- *        headers ip_address, ClientId, SecretKey · body UserName, Password
- *        → { Status: 0, Data: { AccessToken, UserId, ... } }
+ * The one endpoint this site uses ("FYNXT – External API Documentation"):
  *
  *   POST {FYNXT_API_URL}/api/ExternalApi/AddCustomer   JSON
  *        headers ClientId, SecretKey (no Bearer token, despite the docs)
  *        → { Status: 0, UserId, SSOUrl }
  *
- * Verified against the live API on 28 Oct 2026 (with a deliberately fake
- * account): it lives at https://api.elitecapital.global — not the portal
- * host, which answers these paths with a 302 to its 404 page — and Login
- * takes JSON. Form-urlencoded, as the documentation says, gets HTTP 415; the
- * JSON in the documentation's own screenshot is what works.
+ * Verified against the live API (28 and 30 Oct 2026): it lives at
+ * https://api.elitecapital.global — not the portal host, which answers these
+ * paths with a 302 to its 404 page — and takes JSON.
+ *
+ * Log-in is not done here: since 30 Nov 2026 the site sends clients straight
+ * to the FYNXT portals, which handle their own log-in. The Login endpoint and
+ * the portal-SSO code that went with it were removed then.
  *
  * `Status` is FYNXT's own result code: 0 = success, 1 = failure. HTTP 200
  * does not mean success on its own.
  *
- * ClientId and SecretKey are mandatory on every request, Login included
- * (confirmed by the client on 29 Oct 2026, matching the docs' "mandatory
- * for every request").
+ * ClientId and SecretKey are mandatory on every request (confirmed by the
+ * client on 29 Oct 2026, matching the docs' "mandatory for every request").
  */
 
 if (typeof window !== "undefined") {
@@ -35,16 +32,6 @@ if (typeof window !== "undefined") {
 }
 
 type Envelope<T> = { Message?: string; Status?: number } & T;
-
-export type LoginData = {
-  UserId: number;
-  FirstName: string | null;
-  LastName: string | null;
-  CountryCode: string | null;
-  AccessToken: string;
-  UserName: string;
-  IsAPI: boolean | null;
-};
 
 export type NewCustomer = {
   CustomerType: 1 | 3;
@@ -119,7 +106,7 @@ async function call<T>(url: string, init: RequestInit): Promise<Result<Envelope<
     // redirect: "manual" — the API never redirects. A redirect means the URL
     // is wrong (e.g. pointed at the portal host), and following it silently
     // turns a configuration mistake into an HTML page that looks like a
-    // failed login.
+    // refusal.
     res = await fetch(url, {
       ...init,
       cache: "no-store",
@@ -164,31 +151,8 @@ async function call<T>(url: string, init: RequestInit): Promise<Result<Envelope<
   return { ok: true, data: body };
 }
 
-/** Login with a client's own email and password (the site's Log In form). */
-export async function login(
-  username: string,
-  password: string,
-  ip: string,
-): Promise<Result<LoginData>> {
-  const cfg = config(["apiUrl", "clientId", "secretKey"]);
-  const res = await call<{ Data?: LoginData }>(`${cfg.apiUrl}/api/ExternalApi/Login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ip_address: ip,
-      ClientId: cfg.clientId,
-      SecretKey: cfg.secretKey,
-    },
-    body: JSON.stringify({ UserName: username, Password: password }),
-  });
-  if (!res.ok) return res;
-  if (!res.data.Data?.AccessToken) return { ok: false, message: "FYNXT said Success but returned no AccessToken", status: 200 };
-  return { ok: true, data: res.data.Data };
-}
-
 /**
- * Create a customer. A standalone call: no Login and no Bearer token, just
+ * Create a customer. A standalone call: no log-in and no Bearer token, just
  * ClientId and SecretKey (confirmed by the client and against the live API on
  * 30 Oct 2026, which validates the fields with no token).
  */
@@ -224,31 +188,25 @@ export async function addCustomer(
 }
 
 /**
- * Hosts the browser may be sent to after sign-up or log-in.
+ * Hosts the browser may be sent to after sign-up.
  *
  * Whatever comes back from FYNXT is handed to `window.location`, so it is
  * treated as untrusted: a misconfigured or compromised CRM returning
  * `javascript:…` would run script on elitecapital.global, and any other
  * https URL would send a brand-new client to a look-alike site.
  *
- * Allowed: https only, and only these hosts — FYNXT_PORTAL_HOSTS
- * (comma-separated) plus the host of FYNXT_PORTAL_SSO_URL. With neither set
- * nothing is allowed (fail closed); sign-up then still succeeds and the
- * client is told to use the login details FYNXT emails them.
+ * Allowed: https only, and only the hosts in FYNXT_PORTAL_HOSTS
+ * (comma-separated). With none set nothing is allowed (fail closed); sign-up
+ * then still succeeds and the client is told to use the login details FYNXT
+ * emails them.
  */
 function allowedHosts(): Set<string> {
-  const hosts = (process.env.FYNXT_PORTAL_HOSTS ?? "")
-    .split(",")
-    .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
-  try {
-    if (process.env.FYNXT_PORTAL_SSO_URL) {
-      hosts.push(new URL(process.env.FYNXT_PORTAL_SSO_URL.replace(/\{\w+\}/g, "x")).host.toLowerCase());
-    }
-  } catch {
-    // An unparsable template is reported where it is used, in portalUrlFor.
-  }
-  return new Set(hosts);
+  return new Set(
+    (process.env.FYNXT_PORTAL_HOSTS ?? "")
+      .split(",")
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
+  );
 }
 
 export function safePortalUrl(raw: string | null | undefined): string | null {
@@ -265,26 +223,6 @@ export function safePortalUrl(raw: string | null | undefined): string | null {
     return null;
   }
   return url.toString();
-}
-
-/**
- * Where a client goes after a successful Log In.
- *
- * The API documentation has no endpoint that turns a login into a portal
- * session, so the URL is a template set in the environment once FYNXT
- * confirms the format, e.g.
- *   FYNXT_PORTAL_SSO_URL=https://portal.example.com/Home/Auth?auth={token}
- * `{token}` is replaced with the AccessToken from Login; `{userId}` with the
- * client's UserId. Returns null while it is not configured.
- */
-export function portalUrlFor(login: LoginData): string | null {
-  const template = process.env.FYNXT_PORTAL_SSO_URL;
-  if (!template) return null;
-  return safePortalUrl(
-    template
-      .replaceAll("{token}", encodeURIComponent(login.AccessToken))
-      .replaceAll("{userId}", encodeURIComponent(String(login.UserId))),
-  );
 }
 
 /* ------------------------------------------------------------------------ */

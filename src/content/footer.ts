@@ -69,6 +69,7 @@ export const footerColumns: FooterColumn[] = [
       { label: "Account Types", href: "/#accounts" },
       { label: "Deposits & Withdrawals", href: "/deposits-and-withdrawals" },
       { label: "Markets", href: "/#markets" },
+      { label: "News", href: "/news" },
       { label: "Platforms", href: "/#platforms" },
     ],
   },
