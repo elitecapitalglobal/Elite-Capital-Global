@@ -10,8 +10,9 @@ const KEY = `efx-region-notice-v${n.version}`;
  * before they can use the site; everyone else never sees it (or downloads
  * more than one tiny request).
  *
- * - Region: asked of `/api/region`, so pages stay pre-rendered. If that call
- *   fails, the notice is shown: unsure means ask, never skip.
+ * - Region: asked of `/api/region`, so pages stay pre-rendered. Shown only
+ *   when it answers yes; if the call fails, nothing is shown (client
+ *   instruction, 15 December 2026: EU and UK visitors only).
  * - Blocking: a native modal <dialog> makes the page behind it inert and keeps
  *   focus inside; Escape is cancelled. `data-lenis-prevent` stops the smooth
  *   scroller moving the page underneath.
@@ -34,12 +35,13 @@ export function RegionGate() {
     const country =
       process.env.NODE_ENV === "development" ? new URLSearchParams(location.search).get("country") : null;
     const ctrl = new AbortController();
+    // Shown only on a positive "yes" from the server. Any failure — an error,
+    // a firewall or bot-check page instead of JSON, a network drop — means no
+    // notice: it must never appear for visitors outside the EU and UK.
     fetch(`/api/region${country ? `?country=${encodeURIComponent(country)}` : ""}`, { signal: ctrl.signal })
-      .then((r) => r.json())
-      .then((d: { notice?: boolean }) => setShow(d.notice !== false))
-      .catch((e) => {
-        if (e?.name !== "AbortError") setShow(true);
-      });
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { notice?: boolean } | null) => setShow(d?.notice === true))
+      .catch(() => {});
     return () => ctrl.abort();
   }, []);
 

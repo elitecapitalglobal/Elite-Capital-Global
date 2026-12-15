@@ -76,9 +76,11 @@ export const footerColumns: FooterColumn[] = [
 ];
 
 /**
- * Email only. No phone number and no street address are published on the
- * site — by instruction, not by oversight. Keep these in step with `contact`
- * in `site.ts`, which the company pages read.
+ * Emails plus the company phone number. The phone was off the site from
+ * 23 October 2026 and added back on client instruction on 15 December 2026:
+ * a UK virtual number (Zadarma), shown below the emails. No street address is
+ * published — by instruction, not by oversight. Keep these in step with
+ * `contact` in `site.ts`, which the company pages read.
  */
 export const footerContact = {
   heading: "Talk to us",
@@ -88,6 +90,7 @@ export const footerContact = {
     { label: "General enquiries", address: "info@elitecapital.global" },
     { label: "Compliance", address: "compliance@elitecapital.global" },
   ],
+  phone: { label: "Phone", display: "+44 131 399 0208", tel: "+441313990208" },
 };
 
 /** ALL-CAPS labelled disclosure blocks, in the order the industry uses. */

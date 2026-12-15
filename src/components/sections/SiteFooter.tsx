@@ -50,6 +50,15 @@ export function SiteFooter() {
                     </a>
                   </li>
                 ))}
+                <li className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[13px] text-navy-700/70">{footerContact.phone.label}</span>
+                  <a
+                    href={`tel:${footerContact.phone.tel}`}
+                    className="inline-flex min-h-10 items-center text-[14.5px] font-semibold text-navy-900 underline decoration-blue-700/50 underline-offset-4 transition-colors hover:text-blue-700"
+                  >
+                    {footerContact.phone.display}
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

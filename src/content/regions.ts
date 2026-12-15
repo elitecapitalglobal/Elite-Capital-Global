@@ -1,5 +1,5 @@
 /**
- * The cross-border notice shown to visitors from the EU/EEA and the UK
+ * The cross-border notice shown to visitors from the EU and the UK
  * (client instruction, 30 November 2026). They must confirm it before they can
  * use the site. See `RegionGate.tsx` and `src/app/api/region/route.ts`.
  *
@@ -23,15 +23,17 @@
  * without blocking EU/UK sign-ups on 30 November 2026.
  */
 
-/** EU 27, the rest of the EEA, the UK and the Crown Dependencies / Gibraltar. */
+/**
+ * The EU 27 and the United Kingdom only (client instruction, 15 December 2026:
+ * "only in the European Union and UK"). "GB" is the whole UK — England,
+ * Scotland, Wales and Northern Ireland share one country code.
+ */
 export const EU_UK = new Set([
   // EU
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
   "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
-  // EEA, outside the EU
-  "IS", "LI", "NO",
-  // UK, Crown Dependencies and Gibraltar
-  "GB", "GG", "JE", "IM", "GI",
+  // United Kingdom
+  "GB",
 ]);
 
 type Part = string | { label: string; href: string };
