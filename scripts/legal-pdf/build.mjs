@@ -27,6 +27,7 @@ import { clientAgreement } from "../../src/content/legal/client-agreement.ts";
 import { amlPolicy } from "../../src/content/legal/aml-policy.ts";
 import { privacyPolicy } from "../../src/content/legal/privacy-policy.ts";
 import { cookiePolicy } from "../../src/content/legal/cookie-policy.ts";
+import { ibAgreement } from "../../src/content/legal/ib-agreement.ts";
 
 const DOCS = [
   clientAgreement,
@@ -36,6 +37,7 @@ const DOCS = [
   refundPolicy,
   privacyPolicy,
   cookiePolicy,
+  ibAgreement,
 ].filter((d) => d.pdf);
 
 const HERE = dirname(fileURLToPath(import.meta.url));

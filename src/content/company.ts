@@ -139,6 +139,7 @@ export const compliance = {
       { title: "Refund Policy", body: "When a deposit can be returned, and how to ask.", href: "/legal/refund-policy" },
       { title: "Privacy Policy", body: "What personal data we collect and how we use it.", href: "/legal/privacy-policy" },
       { title: "Cookie Policy", body: "How the website uses cookies.", href: "/legal/cookie-policy" },
+      { title: "IB Policy", body: "The Introducing Broker Agreement, for partners who refer clients to us.", href: "/legal/ib-policy" },
     ],
   },
   complaints: {

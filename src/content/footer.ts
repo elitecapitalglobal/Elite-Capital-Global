@@ -57,6 +57,7 @@ export const footerColumns: FooterColumn[] = [
       { label: "AML Policy", href: "/legal/aml-policy" },
       { label: "Client Agreement", href: "/legal/client-agreement" },
       { label: "Cookie Policy", href: "/legal/cookie-policy" },
+      { label: "IB Policy", href: "/legal/ib-policy" },
       { label: "Privacy Policy", href: "/legal/privacy-policy" },
       { label: "Refund Policy", href: "/legal/refund-policy" },
       { label: "Risk Disclosure Notice", href: "/legal/risk-disclosure" },
